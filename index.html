@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#ff9a9e,#fad0c4);font-family:sans-serif;text-align:center;overflow:hidden;color:#4a1a2c}
+.card{background:#fffa;padding:24px;border-radius:24px;width:80%;max-width:340px}
+button{font-size:18px;padding:14px 24px;border:0;border-radius:30px;margin:8px;color:#fff}
+#yes{background:#e91e63}#no{background:#777}
+.h{position:fixed;top:-30px;animation:f 3s linear forwards}
+@keyframes f{to{transform:translateY(110vh)}}
+</style></head><body>
+<div class="card">
+<h1 id="title"></h1><p id="msg"></p><p id="info"></p>
+<h2>Men bilan uchrashasanmi? 💕</h2>
+<button id="yes">Ha 💖</button><button id="no">O'ylab ko'ray</button>
+</div>
+<script>
+const q=new URLSearchParams(location.search), tg=Telegram.WebApp;
+tg.expand();
+document.getElementById("title").textContent="💌 "+q.get("n")+", senga taklifnoma!";
+document.getElementById("msg").textContent=q.get("m");
+document.getElementById("info").textContent="📅 "+q.get("d")+"  ⏰ "+q.get("t")+"  📍 "+q.get("p");
+const no=document.getElementById("no");
+function run(e){e.preventDefault();no.style.position="fixed";
+ no.style.left=Math.random()*(innerWidth-130)+"px";
+ no.style.top=Math.random()*(innerHeight-60)+"px";}
+no.addEventListener("touchstart",run);no.addEventListener("mouseover",run);
+document.getElementById("yes").onclick=()=>{
+ for(let k=0;k<40;k++){const h=document.createElement("div");h.className="h";h.textContent="💖";
+  h.style.left=Math.random()*100+"vw";h.style.fontSize=(16+Math.random()*24)+"px";
+  h.style.animationDelay=Math.random()+"s";document.body.appendChild(h);}
+ setTimeout(()=>tg.openTelegramLink("https://t.me/"+q.get("b")+"?start=yes_"+q.get("id")),1800);
+};
+</script></body></html>
