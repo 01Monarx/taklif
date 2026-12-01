@@ -3,33 +3,49 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#ff9a9e,#fad0c4);font-family:sans-serif;text-align:center;overflow:hidden;color:#4a1a2c}
-.card{background:#fffa;padding:24px;border-radius:24px;width:80%;max-width:340px}
-button{font-size:18px;padding:14px 24px;border:0;border-radius:30px;margin:8px;color:#fff}
+html,body{margin:0;height:100%;background:#111;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+#st{position:relative;height:min(100vh,calc(100vw*16/9));width:min(100vw,calc(100vh*9/16));background-size:100% 100%;font-family:Georgia,serif;color:#4a1a2c}
+#bx{position:absolute;left:22%;right:22%;top:24%;bottom:26%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#tx{flex:1;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;line-height:1.3}
+.b{border:0;border-radius:2em;padding:.5em 1.1em;margin:.25em;color:#fff;font-size:1em}
 #yes{background:#e91e63}#no{background:#777}
-.h{position:fixed;top:-30px;animation:f 3s linear forwards}
+.h{position:fixed;top:-30px;animation:f 4s linear forwards;pointer-events:none}
 @keyframes f{to{transform:translateY(110vh)}}
 </style></head><body>
-<div class="card">
-<h1 id="title"></h1><p id="msg"></p><p id="info"></p>
-<h2>Men bilan uchrashasanmi? 💕</h2>
-<button id="yes">Ha 💖</button><button id="no">O'ylab ko'ray</button>
-</div>
+<div id="st"><div id="bx"><div id="tx"><div id="tt"></div></div><div id="bt"></div></div></div>
 <script>
-const q=new URLSearchParams(location.search), tg=Telegram.WebApp;
-tg.expand();
-document.getElementById("title").textContent="💌 "+q.get("n")+", senga taklifnoma!";
-document.getElementById("msg").textContent=q.get("m");
-document.getElementById("info").textContent="📅 "+q.get("d")+"  ⏰ "+q.get("t")+"  📍 "+q.get("p");
-const no=document.getElementById("no");
-function run(e){e.preventDefault();no.style.position="fixed";
- no.style.left=Math.random()*(innerWidth-130)+"px";
- no.style.top=Math.random()*(innerHeight-60)+"px";}
-no.addEventListener("touchstart",run);no.addEventListener("mouseover",run);
-document.getElementById("yes").onclick=()=>{
- for(let k=0;k<40;k++){const h=document.createElement("div");h.className="h";h.textContent="💖";
-  h.style.left=Math.random()*100+"vw";h.style.fontSize=(16+Math.random()*24)+"px";
-  h.style.animationDelay=Math.random()+"s";document.body.appendChild(h);}
- setTimeout(()=>tg.openTelegramLink("https://t.me/"+q.get("b")+"?start=yes_"+q.get("id")),1800);
-};
+const tg=Telegram.WebApp; tg.expand();
+function unpack(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";
+ const b=atob(s);return JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));}
+const st=document.getElementById("st"),tt=document.getElementById("tt"),tx=document.getElementById("tx"),bt=document.getElementById("bt");
+let D;
+try{D=unpack(new URLSearchParams(location.search).get("d"));}catch(e){D=null;}
+function fit(){let s=st.clientWidth/16;tt.style.fontSize=s+"px";
+ while(tt.offsetHeight>tx.clientHeight&&s>8){s-=.5;tt.style.fontSize=s+"px";}}
+function heart(){const h=document.createElement("div");h.className="h";h.textContent="💖";
+ h.style.left=Math.random()*100+"vw";h.style.fontSize=(16+Math.random()*22)+"px";
+ document.body.appendChild(h);setTimeout(()=>h.remove(),4500);}
+if(!D){tt.textContent="Taklifnoma topilmadi";}
+else{
+ st.style.backgroundImage="url("+D.i+".jpg)";
+ tt.textContent=D.t;
+ st.style.fontSize=(st.clientWidth/20)+"px";
+ const paid=D.k==="prem"||D.k==="vip";
+ if(paid){
+  const lab={meet:"Ha 💖",know:"Ha 💖",sorry:"Kechiraman 💖",bday:"Rahmat 💖"};
+  const y=document.createElement("button");y.id="yes";y.className="b";y.textContent=lab[D.y];
+  y.onclick=()=>{for(let k=0;k<30;k++)setTimeout(heart,k*60);
+   setTimeout(()=>tg.openTelegramLink("https://t.me/"+D.b+"?start=yes_"+D.id),1800);};
+  bt.appendChild(y);
+  if(D.y==="meet"){
+   const n=document.createElement("button");n.id="no";n.className="b";n.textContent="O'ylab ko'ray";
+   const run=e=>{e.preventDefault();n.style.position="fixed";
+    n.style.left=Math.random()*(innerWidth-130)+"px";n.style.top=Math.random()*(innerHeight-60)+"px";};
+   n.addEventListener("touchstart",run);n.addEventListener("mouseover",run);
+   bt.appendChild(n);}
+ }
+ if(D.k==="vip")setInterval(heart,700);
+ fit();
+}
 </script></body></html>
