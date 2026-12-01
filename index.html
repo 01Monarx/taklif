@@ -6,9 +6,11 @@
 html,body{margin:0;height:100%;background:#111;overflow:hidden}
 body{display:flex;align-items:center;justify-content:center}
 #st{position:relative;height:min(100vh,calc(100vw*16/9));width:min(100vw,calc(100vh*9/16));background-size:100% 100%;font-family:Georgia,serif;color:#4a1a2c}
-#bx{position:absolute;left:22%;right:22%;top:24%;bottom:26%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#bx{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #tx{flex:1;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;line-height:1.3}
-.b{border:0;border-radius:2em;padding:.5em 1.1em;margin:.25em;color:#fff;font-size:1em}
+#tt{width:100%;overflow-wrap:anywhere;word-break:break-word}
+#bt{display:flex;flex-wrap:wrap;justify-content:center}
+.b{border:0;border-radius:2em;padding:.4em .9em;margin:.2em;color:#fff;font-size:1em}
 #yes{background:#e91e63}#no{background:#777}
 .h{position:fixed;top:-30px;animation:f 4s linear forwards;pointer-events:none}
 @keyframes f{to{transform:translateY(110vh)}}
@@ -18,31 +20,34 @@ body{display:flex;align-items:center;justify-content:center}
 const tg=Telegram.WebApp; tg.expand();
 function unpack(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";
  const b=atob(s);return JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));}
-const st=document.getElementById("st"),tt=document.getElementById("tt"),tx=document.getElementById("tx"),bt=document.getElementById("bt");
+const st=document.getElementById("st"),bx=document.getElementById("bx"),
+ tt=document.getElementById("tt"),tx=document.getElementById("tx"),bt=document.getElementById("bt");
+// Alohida sozlash: "dizayn_nomi":[chap%, tepa%, o'ng%, past%]
+const OV={};
 let D;
 try{D=unpack(new URLSearchParams(location.search).get("d"));}catch(e){D=null;}
-function fit(){let s=st.clientWidth/16;tt.style.fontSize=s+"px";
- while(tt.offsetHeight>tx.clientHeight&&s>8){s-=.5;tt.style.fontSize=s+"px";}}
+function fit(){let s=st.clientWidth/20;tt.style.fontSize=s+"px";
+ while((tt.offsetHeight>tx.clientHeight||tt.scrollWidth>tx.clientWidth)&&s>7){s-=.5;tt.style.fontSize=s+"px";}}
 function heart(){const h=document.createElement("div");h.className="h";h.textContent="💖";
  h.style.left=Math.random()*100+"vw";h.style.fontSize=(16+Math.random()*22)+"px";
  document.body.appendChild(h);setTimeout(()=>h.remove(),4500);}
-if(!D){tt.textContent="Taklifnoma topilmadi";}
+function reply(kind){tg.openTelegramLink("https://t.me/"+D.b+"?start="+kind+"_"+D.id);}
+if(!D){tt.textContent="Taklifnoma topilmadi";bx.style.cssText="left:20%;right:20%;top:40%;bottom:40%";}
 else{
  st.style.backgroundImage="url("+D.i+".jpg)";
+ const B=OV[D.i]||[30,28,30,36];
+ bx.style.left=B[0]+"%";bx.style.top=B[1]+"%";bx.style.right=B[2]+"%";bx.style.bottom=B[3]+"%";
  tt.textContent=D.t;
- st.style.fontSize=(st.clientWidth/20)+"px";
+ st.style.fontSize=(st.clientWidth/26)+"px";
  const paid=D.k==="prem"||D.k==="vip";
  if(paid){
   const lab={meet:"Ha 💖",know:"Ha 💖",sorry:"Kechiraman 💖",bday:"Rahmat 💖"};
   const y=document.createElement("button");y.id="yes";y.className="b";y.textContent=lab[D.y];
-  y.onclick=()=>{for(let k=0;k<30;k++)setTimeout(heart,k*60);
-   setTimeout(()=>tg.openTelegramLink("https://t.me/"+D.b+"?start=yes_"+D.id),1800);};
+  y.onclick=()=>{for(let k=0;k<30;k++)setTimeout(heart,k*60);setTimeout(()=>reply("yes"),1800);};
   bt.appendChild(y);
   if(D.y==="meet"){
    const n=document.createElement("button");n.id="no";n.className="b";n.textContent="O'ylab ko'ray";
-   const run=e=>{e.preventDefault();n.style.position="fixed";
-    n.style.left=Math.random()*(innerWidth-130)+"px";n.style.top=Math.random()*(innerHeight-60)+"px";};
-   n.addEventListener("touchstart",run);n.addEventListener("mouseover",run);
+   n.onclick=()=>reply("think");
    bt.appendChild(n);}
  }
  if(D.k==="vip")setInterval(heart,700);
