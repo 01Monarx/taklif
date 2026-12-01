@@ -23,7 +23,7 @@ function unpack(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="
 const st=document.getElementById("st"),bx=document.getElementById("bx"),
  tt=document.getElementById("tt"),tx=document.getElementById("tx"),bt=document.getElementById("bt");
 // Alohida sozlash: "dizayn_nomi":[chap%, tepa%, o'ng%, past%]
-const OV={"meet_vip_10":[31,37,31,28],"meet_prem_1":[34,30,34,27],"meet_prem_2":[32,31,32,35],"meet_prem_3":[30,33,30,29],"meet_prem_4":[30,33,30,28]};
+const OV={"meet_vip_10":[31,37,31,28],"meet_prem_1":[34,30,34,27],"meet_prem_2":[32,31,32,35],"meet_prem_3":[30,33,30,29],"meet_prem_4":[30,33,30,29]};
 let D;
 try{D=unpack(new URLSearchParams(location.search).get("d"));}catch(e){D=null;}
 function fit(){let s=st.clientWidth/20;tt.style.fontSize=s+"px";
