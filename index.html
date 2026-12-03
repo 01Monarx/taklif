@@ -12,8 +12,8 @@ body{display:flex;align-items:center;justify-content:center}
 #bt{display:flex;flex-wrap:wrap;justify-content:center}
 .b{border:0;border-radius:2em;padding:.4em .9em;margin:.2em;color:#fff;font-size:1em}
 #yes{background:#e91e63}#no{background:#777}
-.h{position:fixed;top:-30px;animation:f 4s linear forwards;pointer-events:none}
-@keyframes f{to{transform:translateY(110vh)}}
+.h,.s{position:fixed;top:-30px;animation:f 4s linear forwards;pointer-events:none}
+@keyframes f{to{transform:translateY(110vh) rotate(360deg)}}
 </style></head><body>
 <div id="st"><div id="bx"><div id="tx"><div id="tt"></div></div><div id="bt"></div></div></div>
 <script>
@@ -23,13 +23,17 @@ function unpack(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="
 const st=document.getElementById("st"),bx=document.getElementById("bx"),
  tt=document.getElementById("tt"),tx=document.getElementById("tx"),bt=document.getElementById("bt");
 // Alohida sozlash: "dizayn_nomi":[chap%, tepa%, o'ng%, past%]
-const OV={"meet_vip_10":[31,37,31,28],"meet_prem_1":[34,30,34,27],"meet_prem_2":[32,31,32,35],"meet_prem_3":[30,33,30,29],"meet_prem_4":[29,29,29,33],"meet_prem_5":[29,29,29,33],"meet_vip_2":[29,31.5,29,30.5],"meet_vip_4":[30.5,33.5,30.5,33],"meet_vip_5":[33,33,33,33],"meet_vip_7":[33.5,30,33.5,28]};
+const OV={"meet_vip_10":[31,37,31,28],"meet_prem_1":[34,30,34,27],"meet_prem_2":[32,31,32,35],"meet_prem_3":[30,33,30,29],"meet_prem_4":[29,29,29,33],"meet_prem_5":[29,29,29,33],"meet_vip_2":[29,31.5,29,30.5],"meet_vip_4":[30.5,33.5,30.5,33],"meet_vip_5":[33,33,33,33],"meet_vip_7":[33.5,30,33.5,28],"snowman_1":[28,32,28,30]};
 let D;
 try{D=unpack(new URLSearchParams(location.search).get("d"));}catch(e){D=null;}
 function fit(){let s=st.clientWidth/20;tt.style.fontSize=s+"px";
  while((tt.offsetHeight>tx.clientHeight||tt.scrollWidth>tx.clientWidth)&&s>7){s-=.5;tt.style.fontSize=s+"px";}}
 function heart(){const h=document.createElement("div");h.className="h";h.textContent="💖";
  h.style.left=Math.random()*100+"vw";h.style.fontSize=(16+Math.random()*22)+"px";
+ document.body.appendChild(h);setTimeout(()=>h.remove(),4500);}
+function snow(){const h=document.createElement("div");h.className="s";h.textContent="❄️";
+ h.style.left=Math.random()*100+"vw";h.style.fontSize=(14+Math.random()*22)+"px";
+ h.style.opacity=0.6+Math.random()*0.4;
  document.body.appendChild(h);setTimeout(()=>h.remove(),4500);}
 function reply(kind){tg.openTelegramLink("https://t.me/"+D.b+"?start="+kind+"_"+D.id);}
 if(!D){tt.textContent="Taklifnoma topilmadi";bx.style.cssText="left:20%;right:20%;top:40%;bottom:40%";}
@@ -39,18 +43,24 @@ else{
  bx.style.left=B[0]+"%";bx.style.top=B[1]+"%";bx.style.right=B[2]+"%";bx.style.bottom=B[3]+"%";
  tt.textContent=D.t;
  st.style.fontSize=(st.clientWidth/26)+"px";
- const paid=D.k==="prem"||D.k==="vip";
+ const isSnowman=D.y==="snowman"||D.i==="snowman_1";
+ const paid=D.k==="prem"||D.k==="vip"||isSnowman;
  if(paid){
-  const lab={meet:"Ha 💖",know:"Ha 💖",sorry:"Kechiraman 💖",bday:"Rahmat 💖"};
-  const y=document.createElement("button");y.id="yes";y.className="b";y.textContent=lab[D.y];
-  y.onclick=()=>{for(let k=0;k<30;k++)setTimeout(heart,k*60);setTimeout(()=>reply("yes"),1800);};
+  const lab={meet:"Ha 💖",know:"Ha 💖",sorry:"Kechiraman 💖",bday:"Rahmat 💖",snowman:"Ha ⛄"};
+  const y=document.createElement("button");y.id="yes";y.className="b";y.textContent=lab[D.y]||"Ha 💖";
+  y.onclick=()=>{
+    if(isSnowman){for(let k=0;k<30;k++)setTimeout(snow,k*60);}
+    else{for(let k=0;k<30;k++)setTimeout(heart,k*60);}
+    setTimeout(()=>reply("yes"),1800);
+  };
   bt.appendChild(y);
-  if(D.y==="meet"){
+  if(D.y==="meet"||isSnowman){
    const n=document.createElement("button");n.id="no";n.className="b";n.textContent="O'ylab ko'ray";
    n.onclick=()=>reply("think");
    bt.appendChild(n);}
  }
- if(D.k==="vip")setInterval(heart,700);
+ if(isSnowman)setInterval(snow,600);
+ else if(D.k==="vip")setInterval(heart,700);
  fit();
 }
 </script></body></html>
