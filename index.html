@@ -23,10 +23,10 @@ function unpack(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="
 const st=document.getElementById("st"),bx=document.getElementById("bx"),
  tt=document.getElementById("tt"),tx=document.getElementById("tx"),bt=document.getElementById("bt");
 // Alohida sozlash: "dizayn_nomi":[chap%, tepa%, o'ng%, past%]
-const OV={"meet_vip_10":[31,37,31,28],"meet_prem_1":[34,30,34,27],"meet_prem_2":[32,31,32,35],"meet_prem_3":[30,33,30,29],"meet_prem_4":[29,29,29,33],"meet_prem_5":[29,29,29,33],"meet_vip_2":[29,31.5,29,30.5],"meet_vip_4":[30.5,33.5,30.5,33],"meet_vip_5":[33,33,33,33],"meet_vip_7":[33.5,30,33.5,28],"snowman_1":[29,20,28,42]};
-let D;
+const OV={"meet_vip_10":[31,37,31,28],"meet_prem_1":[34,30,34,27],"meet_prem_2":[32,31,32,35],"meet_prem_3":[30,33,30,29],"meet_prem_4":[29,29,29,33],"meet_prem_5":[29,29,29,33],"meet_vip_2":[29,31.5,29,30.5],"meet_vip_4":[30.5,33.5,30.5,33],"meet_vip_5":[33,33,33,33],"meet_vip_7":[33.5,30,33.5,28],"snowman_1":[36,23,28,39]};
+let D;let isSnowman=false;
 try{D=unpack(new URLSearchParams(location.search).get("d"));}catch(e){D=null;}
-function fit(){let s=st.clientWidth/20;tt.style.fontSize=s+"px";
+function fit(){let s=st.clientWidth/(isSnowman?25:20);tt.style.fontSize=s+"px";
  while((tt.offsetHeight>tx.clientHeight||tt.scrollWidth>tx.clientWidth)&&s>7){s-=.5;tt.style.fontSize=s+"px";}}
 function heart(){const h=document.createElement("div");h.className="h";h.textContent="💖";
  h.style.left=Math.random()*100+"vw";h.style.fontSize=(16+Math.random()*22)+"px";
@@ -42,8 +42,8 @@ else{
  const B=OV[D.i]||[30,28,30,36];
  bx.style.left=B[0]+"%";bx.style.top=B[1]+"%";bx.style.right=B[2]+"%";bx.style.bottom=B[3]+"%";
  tt.textContent=D.t;
- st.style.fontSize=(st.clientWidth/26)+"px";
- const isSnowman=D.y==="snowman"||D.i==="snowman_1";
+ isSnowman=D.y==="snowman"||D.i==="snowman_1";
+ st.style.fontSize=(st.clientWidth/(isSnowman?30:26))+"px";
  const paid=D.k==="prem"||D.k==="vip"||isSnowman;
  if(paid){
   const lab={meet:"Ha 💖",know:"Ha 💖",sorry:"Kechiraman 💖",bday:"Rahmat 💖",snowman:"Ha ⛄"};
