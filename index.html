@@ -23,7 +23,7 @@ function unpack(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="
 const st=document.getElementById("st"),bx=document.getElementById("bx"),
  tt=document.getElementById("tt"),tx=document.getElementById("tx"),bt=document.getElementById("bt");
 // Alohida sozlash: "dizayn_nomi":[chap%, tepa%, o'ng%, past%]
-const OV={"meet_vip_10":[31,37,31,28],"meet_prem_1":[34,30,34,27],"meet_prem_2":[32,31,32,35],"meet_prem_3":[30,33,30,29],"meet_prem_4":[29,29,29,33],"meet_prem_5":[29,29,29,33],"meet_vip_2":[29,31.5,29,30.5],"meet_vip_4":[30.5,33.5,30.5,33],"meet_vip_5":[33,33,33,33],"meet_vip_7":[33.5,30,33.5,28],"snowman_1":[28,32,28,30]};
+const OV={"meet_vip_10":[31,37,31,28],"meet_prem_1":[34,30,34,27],"meet_prem_2":[32,31,32,35],"meet_prem_3":[30,33,30,29],"meet_prem_4":[29,29,29,33],"meet_prem_5":[29,29,29,33],"meet_vip_2":[29,31.5,29,30.5],"meet_vip_4":[30.5,33.5,30.5,33],"meet_vip_5":[33,33,33,33],"meet_vip_7":[33.5,30,33.5,28],"snowman_1":[29,26,28,36]};
 let D;
 try{D=unpack(new URLSearchParams(location.search).get("d"));}catch(e){D=null;}
 function fit(){let s=st.clientWidth/20;tt.style.fontSize=s+"px";
