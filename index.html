@@ -64,6 +64,14 @@ else{
   bt.appendChild(y);
   if(D.y==="meet"||isSnowman){
    const n=document.createElement("button");n.id="no";n.className="b";n.textContent="O'ylab ko'ray";
+   if(D.j&&D.y==="meet"){let c=0;
+    const run=e=>{
+     if(c>=3){n.removeEventListener("touchstart",run);n.removeEventListener("mouseover",run);return;}
+     e.preventDefault();c++;
+     n.style.position="fixed";
+     n.style.left=Math.random()*(innerWidth-130)+"px";
+     n.style.top=Math.random()*(innerHeight-60)+"px";};
+    n.addEventListener("touchstart",run);n.addEventListener("mouseover",run);}
    n.onclick=()=>reply("think");
    bt.appendChild(n);}
  }
