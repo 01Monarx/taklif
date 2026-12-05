@@ -16,6 +16,18 @@ body{display:flex;align-items:center;justify-content:center}
 @keyframes f{to{transform:translateY(110vh) rotate(360deg)}}
 #musWrap{position:fixed;top:10px;right:10px;z-index:20;display:none}
 #musBtn{border:0;border-radius:2em;padding:.5em 1em;background:rgba(0,0,0,.6);color:#fff;font-size:.9em}
+.bl{position:fixed;bottom:-70px;z-index:5;pointer-events:none;animation:up linear forwards}
+@keyframes up{to{transform:translate(var(--dx),-125vh)}}
+.cf{position:fixed;top:-12px;z-index:6;pointer-events:none;animation:cf linear forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(720deg)}}
+#cd{width:100%;display:flex;flex-direction:column;align-items:center}
+#candle{position:relative;width:.55em;height:2.2em;margin-top:1.1em;border-radius:.12em;background:repeating-linear-gradient(135deg,#fff 0 .35em,#f48fb1 .35em .7em)}
+#flame{position:absolute;left:50%;top:-1em;width:.5em;height:.95em;margin-left:-.25em;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(ellipse at 50% 72%,#fffbe0 0,#ffc107 45%,rgba(255,87,34,0) 75%);box-shadow:0 0 .7em .3em rgba(255,193,7,.55);transform-origin:50% 100%;animation:fl .16s ease-in-out infinite alternate}
+@keyframes fl{from{transform:rotate(-4deg) scale(1,1)}to{transform:rotate(4deg) scale(.9,1.1)}}
+.sm{position:absolute;left:50%;top:-1.2em;margin-left:-.5em;animation:sm 1.8s ease-out forwards;pointer-events:none}
+@keyframes sm{from{opacity:.95;transform:translateY(0) scale(.7)}to{opacity:0;transform:translateY(-3em) scale(1.8)}}
+#hint{font-size:.9em;margin:.35em 0 .1em}
+#cbox{display:flex;flex-wrap:wrap;justify-content:center}
 </style></head><body>
 <div id="musWrap"><button id="musBtn">🎵 Musiqani yoqish</button></div>
 <audio id="mus" src="snowman.mp3" loop preload="auto"></audio>
@@ -31,8 +43,11 @@ let musOn=false;
 function toggleMus(){if(musOn){mus.pause();musOn=false;musBtn.textContent="🎵 Musiqani yoqish";}else{mus.play().catch(()=>{});musOn=true;musBtn.textContent="🔇 Musiqani o'chirish";}}
 musBtn.onclick=toggleMus;
 const OV={"meet_vip_10":[31,37,31,28],"meet_prem_1":[34,30,34,27],"meet_prem_2":[32,31,32,35],"meet_prem_3":[30,33,30,29],"meet_prem_4":[29,29,29,33],"meet_prem_5":[29,29,29,33],"meet_vip_2":[29,31.5,29,30.5],"meet_vip_4":[30.5,33.5,30.5,33],"meet_vip_5":[33,33,33,33],"meet_vip_7":[33.5,30,33.5,28],"snowman_1":[30,30,30,35]};
+// Puflash sezgirligi: BLOW_MIN katta bo'lsa qiyinroq o'chadi, BLOW_MS katta bo'lsa uzoqroq pufлаш kerak
+const BLOW_MIN=0.12,BLOW_MS=350;
+const DEMO=new URLSearchParams(location.search).get("demo")==="cake";
 let D;let isSnowman=false;
-try{D=unpack(new URLSearchParams(location.search).get("d"));}catch(e){D=null;}
+try{D=DEMO?{t:"Robiya, tug'ilgan kuning bilan! Men Azizaman. Bugun sening kuning, senga eng chiroyli tilaklarimni yozdim.",i:"meet_vip_4",k:"vip",y:"bday",id:"demo",b:"demo"}:unpack(new URLSearchParams(location.search).get("d"));}catch(e){D=null;}
 function fit(){let s=st.clientWidth/(isSnowman?25:20);tt.style.fontSize=s+"px";
  while((tt.offsetHeight>tx.clientHeight||tt.scrollWidth>tx.clientWidth)&&s>7){s-=.5;tt.style.fontSize=s+"px";}}
 function heart(){const h=document.createElement("div");h.className="h";h.textContent="💖";
@@ -42,7 +57,75 @@ function snow(){const h=document.createElement("div");h.className="s";h.textCont
  h.style.left=Math.random()*100+"vw";h.style.fontSize=(14+Math.random()*22)+"px";
  h.style.opacity=0.6+Math.random()*0.4;
  document.body.appendChild(h);setTimeout(()=>h.remove(),4500);}
-function reply(kind){tg.openTelegramLink("https://t.me/"+D.b+"?start="+kind+"_"+D.id);}
+function balloon(){const e=document.createElement("div");e.className="bl";e.textContent="🎈";
+ e.style.left=(Math.random()*92)+"vw";e.style.fontSize=(28+Math.random()*26)+"px";
+ e.style.filter="hue-rotate("+Math.floor(Math.random()*360)+"deg)";
+ e.style.setProperty("--dx",(Math.random()*60-30)+"px");
+ const d=6+Math.random()*4;e.style.animationDuration=d+"s";
+ document.body.appendChild(e);setTimeout(()=>e.remove(),d*1000+300);}
+function confetti(){const e=document.createElement("div");e.className="cf";
+ const w=6+Math.random()*6;e.style.width=w+"px";e.style.height=(w*1.6)+"px";
+ e.style.left=Math.random()*100+"vw";
+ e.style.background="hsl("+Math.floor(Math.random()*360)+",90%,60%)";
+ const d=2.5+Math.random()*2;e.style.animationDuration=d+"s";
+ document.body.appendChild(e);setTimeout(()=>e.remove(),d*1000+300);}
+function reply(kind){if(DEMO)return;tg.openTelegramLink("https://t.me/"+D.b+"?start="+kind+"_"+D.id);}
+
+let flame,hint,cbox,done=false,mstream=null,mctx=null;
+function stopMic(){try{if(mstream)mstream.getTracks().forEach(t=>t.stop());if(mctx)mctx.close();}catch(e){}mstream=null;mctx=null;}
+function blowOut(y){
+ if(done)return;done=true;stopMic();
+ flame.style.display="none";
+ const s=document.createElement("div");s.className="sm";s.textContent="💨";flame.parentNode.appendChild(s);
+ hint.textContent="Tug'ilgan kuning muborak! 🎉";
+ cbox.style.display="none";
+ for(let k=0;k<70;k++)setTimeout(confetti,k*30);
+ for(let k=0;k<8;k++)setTimeout(balloon,k*150);
+ y.style.display="";
+ fit();
+}
+async function startMic(y){
+ const mb=document.getElementById("mic");
+ try{
+  mstream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  mctx=new (window.AudioContext||window.webkitAudioContext)();
+  await mctx.resume();
+  const an=mctx.createAnalyser();an.fftSize=1024;
+  mctx.createMediaStreamSource(mstream).connect(an);
+  const buf=new Uint8Array(an.fftSize);
+  mb.style.display="none";
+  hint.textContent="Mikrofonga yaqin turib, kuchli pufla 💨";
+  const t0=performance.now();let base=0,n=0,above=0,last=t0;
+  const loop=()=>{
+   if(done)return;
+   an.getByteTimeDomainData(buf);
+   let s=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;s+=v*v;}
+   const rms=Math.sqrt(s/buf.length),now=performance.now(),dt=now-last;last=now;
+   if(now-t0<700){base+=rms;n++;}
+   else{
+    const thr=Math.min(0.3,Math.max(BLOW_MIN,(base/Math.max(n,1))*3));
+    above=rms>thr?above+dt:Math.max(0,above-dt*2);
+    flame.style.opacity=Math.max(.35,1-rms/(thr*1.6));
+    if(above>=BLOW_MS){blowOut(y);return;}
+   }
+   requestAnimationFrame(loop);
+  };
+  loop();
+ }catch(e){
+  stopMic();
+  hint.textContent="Mikrofon ishlamadi 😕 Tugmani bosib o'chiring";
+  mb.style.display="none";
+ }
+}
+function buildCandle(y){
+ const w=document.createElement("div");w.id="cd";
+ w.innerHTML='<div id="candle"><div id="flame"></div></div><div id="hint">Shamni puflab o\'chir 💨</div><div id="cbox"><button class="b" id="mic" style="background:#ff7043">🎤 Puflayman</button><button class="b" id="tap" style="background:#7e57c2">👆 Bosib o\'chir</button></div>';
+ bt.insertBefore(w,y);
+ flame=document.getElementById("flame");hint=document.getElementById("hint");cbox=document.getElementById("cbox");
+ document.getElementById("tap").onclick=()=>blowOut(y);
+ document.getElementById("mic").onclick=()=>startMic(y);
+}
+
 if(!D){tt.textContent="Taklifnoma topilmadi";bx.style.cssText="left:20%;right:20%;top:40%;bottom:40%";}
 else{
  st.style.backgroundImage="url("+D.i+".jpg)";
@@ -50,6 +133,7 @@ else{
  bx.style.left=B[0]+"%";bx.style.top=B[1]+"%";bx.style.right=B[2]+"%";bx.style.bottom=B[3]+"%";
  tt.textContent=D.t;
  isSnowman=D.y==="snowman"||D.i==="snowman_1";
+ const isBday=D.y==="bday"&&D.k==="vip";
  st.style.fontSize=(st.clientWidth/(isSnowman?30:26))+"px";
  if(isSnowman){musWrap.style.display="block";}
  const paid=D.k==="prem"||D.k==="vip"||isSnowman;
@@ -58,10 +142,12 @@ else{
   const y=document.createElement("button");y.id="yes";y.className="b";y.textContent=lab[D.y]||"Ha 💖";
   y.onclick=()=>{
     if(isSnowman){for(let k=0;k<30;k++)setTimeout(snow,k*60);}
+    else if(isBday){for(let k=0;k<50;k++)setTimeout(confetti,k*30);for(let k=0;k<6;k++)setTimeout(balloon,k*150);}
     else{for(let k=0;k<30;k++)setTimeout(heart,k*60);}
     setTimeout(()=>reply("yes"),1800);
   };
   bt.appendChild(y);
+  if(isBday){y.style.display="none";buildCandle(y);}
   if(D.y==="meet"||isSnowman){
    const n=document.createElement("button");n.id="no";n.className="b";n.textContent="O'ylab ko'ray";
    if(D.j&&D.y==="meet"){let c=0;
@@ -76,6 +162,7 @@ else{
    bt.appendChild(n);}
  }
  if(isSnowman)setInterval(snow,600);
+ else if(isBday)setInterval(balloon,1100);
  else if(D.k==="vip")setInterval(heart,700);
  fit();
 }
