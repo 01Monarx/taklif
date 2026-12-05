@@ -42,7 +42,7 @@ const st=document.getElementById("st"),bx=document.getElementById("bx"),
 let musOn=false;
 function toggleMus(){if(musOn){mus.pause();musOn=false;musBtn.textContent="🎵 Musiqani yoqish";}else{mus.play().catch(()=>{});musOn=true;musBtn.textContent="🔇 Musiqani o'chirish";}}
 musBtn.onclick=toggleMus;
-const OV={"meet_vip_10":[31,37,31,28],"meet_prem_1":[34,30,34,27],"meet_prem_2":[32,31,32,35],"meet_prem_3":[30,33,30,29],"meet_prem_4":[29,29,29,33],"meet_prem_5":[29,29,29,33],"meet_vip_2":[29,31.5,29,30.5],"meet_vip_4":[30.5,33.5,30.5,33],"meet_vip_5":[33,33,33,33],"meet_vip_7":[33.5,30,33.5,28],"snowman_1":[30,30,30,35],"bday_vip_2":[32,31,32,30]};
+const OV={"meet_vip_10":[31,37,31,28],"meet_prem_1":[34,30,34,27],"meet_prem_2":[32,31,32,35],"meet_prem_3":[30,33,30,29],"meet_prem_4":[29,29,29,33],"meet_prem_5":[29,29,29,33],"meet_vip_2":[29,31.5,29,30.5],"meet_vip_4":[30.5,33.5,30.5,33],"meet_vip_5":[33,33,33,33],"meet_vip_7":[33.5,30,33.5,28],"snowman_1":[30,30,30,35],"bday_vip_2":[32,31,32,30],"bday_vip_3":[32,31,32,30]};
 // Puflash sezgirligi: BLOW_MIN katta bo'lsa qiyinroq o'chadi, BLOW_MS katta bo'lsa uzoqroq pufлаш kerak
 const BLOW_MIN=0.12,BLOW_MS=350;
 const DEMO=new URLSearchParams(location.search).get("demo")==="cake";
